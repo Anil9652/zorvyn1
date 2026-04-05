@@ -1,0 +1,55 @@
+import './index.css';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { useAuthStore } from './store/authStore';
+
+// Pages
+import LoginPage from './pages/LoginPage';
+import DashboardPage from './pages/DashboardPage';
+import RecordsPage from './pages/RecordsPage';
+import UsersPage from './pages/UsersPage';
+import ProfilePage from './pages/ProfilePage';
+
+// Components
+import PrivateRoute from './components/PrivateRoute';
+import RoleRoute from './components/RoleRoute';
+import NotFound from './pages/NotFound';
+import { Role } from './types';
+
+function App() {
+  const loadFromStorage = useAuthStore((state) => state.loadFromStorage);
+
+  useEffect(() => {
+    loadFromStorage();
+  }, [loadFromStorage]);
+
+  return (
+    <Router>
+      <Toaster position="top-right" />
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        
+        <Route element={<PrivateRoute />}>
+          <Route path="/dashboard" element={
+            <RoleRoute allowedRoles={[Role.ANALYST, Role.ADMIN]}>
+              <DashboardPage />
+            </RoleRoute>
+          } />
+          <Route path="/records" element={<RecordsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/users" element={
+            <RoleRoute allowedRoles={[Role.ADMIN]}>
+              <UsersPage />
+            </RoleRoute>
+          } />
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Router>
+  );
+}
+
+export default App;
